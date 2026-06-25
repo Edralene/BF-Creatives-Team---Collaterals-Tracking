@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#B5202C" />
   <title>Borrowed / Returned Items Tracker</title>
   <style>
@@ -26,7 +26,7 @@
     }
 
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
     body{
       margin:0;
       background:var(--bg);
@@ -37,7 +37,7 @@
     }
 
     button,input,select,textarea{font:inherit}
-    button{cursor:pointer}
+    button{cursor:pointer;touch-action:manipulation}
     .app{max-width:1180px;margin:0 auto;padding:18px 16px 32px}
 
     .topbar{
@@ -242,6 +242,10 @@
       .attachment-upload .soft-btn{width:100%}
       .saved-attachment-card{align-items:flex-start}
       .attachment-actions{flex-direction:column;align-items:stretch}
+      /* Keep every form control at 16px so iPhone/Messenger will not auto-zoom when it receives focus. */
+      input,select,textarea{font-size:16px!important}
+      .item-row .field input,.item-row .field select,.inventory-form .field input{font-size:16px!important}
+      .modal{max-height:calc(100dvh - env(safe-area-inset-top) - 8px);overscroll-behavior:contain}
     }
     @media (max-width:390px){
       .brand h1{font-size:16px}.brand p{font-size:11px}
@@ -819,10 +823,13 @@
         if(select){ select.value = button.dataset.altSelect; refreshItemRowStatuses(); }
       }));
     }
+    function shouldAutoFocus(){
+      return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    }
     function openInventory(){
       renderInventoryList();
       openModal('inventoryModal');
-      setTimeout(() => $('#inventoryName')?.focus(), 120);
+      if(shouldAutoFocus()) setTimeout(() => $('#inventoryName')?.focus(), 120);
     }
     function resetInventoryForm(){
       inventoryEditingId = null;
@@ -1194,7 +1201,7 @@
       addItemRow();
       refreshItemRowStatuses();
     }
-    function openForm(){ resetForm(); openModal('formModal'); $('#eventName').focus(); }
+    function openForm(){ resetForm(); openModal('formModal'); if(shouldAutoFocus()) $('#eventName').focus(); }
 
     function openDetails(id, focusReturn=false){
       const record = records.find(r=>r.id===id); if(!record) return;
